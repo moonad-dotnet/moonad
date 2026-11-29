@@ -1,14 +1,15 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Moonad
 {
     public readonly partial struct ValueOption<T> : IEquatable<ValueOption<T>>
     {
         public static bool operator ==(ValueOption<T> left, ValueOption<T> right) =>
-            Equals(left, right);
+            left.Equals(right);
 
         public static bool operator !=(ValueOption<T> left, ValueOption<T> right) =>
-            !Equals(left, right);
+            !left.Equals(right);
 
         public bool Equals(ValueOption<T> other)
         {
@@ -16,7 +17,7 @@ namespace Moonad
                 return true;
 
             if (IsSome && other.IsSome)
-                return Get().Equals(other.Get());
+                return EqualityComparer<T>.Default.Equals(Value.GetValueOrDefault(), other.Value.GetValueOrDefault());
 
             return false;
         }

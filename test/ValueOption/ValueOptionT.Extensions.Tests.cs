@@ -56,5 +56,19 @@
             //Assert
             Assert.True(result.IsNone);
         }
+
+
+        private static ValueOption<ValueOption<int>> Nested(int value) =>
+            ValueOption<ValueOption<int>>.Some(ValueOption<int>.Some(value));
+
+        [Fact]
+        public void FlattenWorksOnNonAssignableExpression()
+        {
+            // Act
+            var result = Nested(5).Flatten();
+
+            // Assert
+            Assert.Equal(ValueOption<int>.Some(5), result);
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Moonad
 {
@@ -76,9 +77,9 @@ namespace Moonad
 
         public override int GetHashCode() 
         {
-            return IsOk 
-                ? ResultValue.GetHashCode()
-                : ErrorValue.GetHashCode();
+            return IsOk
+                ? EqualityComparer<TResult>.Default.GetHashCode(_resultValue)
+                : EqualityComparer<TError>.Default.GetHashCode(_resultError);
         }
     }
 }

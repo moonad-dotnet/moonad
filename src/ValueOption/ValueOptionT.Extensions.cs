@@ -2,7 +2,7 @@
 {
     public static class ValueOptionExtensions
     {
-        public static ValueOption<T> Flatten<T>(ref this ValueOption<ValueOption<T>> value) where T : struct
+        public static ValueOption<T> Flatten<T>(this ValueOption<ValueOption<T>> value) where T : struct
         { 
             if(value.IsNone)
                 return ValueOption<T>.None();

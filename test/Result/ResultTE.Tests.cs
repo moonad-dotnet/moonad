@@ -29,5 +29,26 @@
             Assert.Equal(expected, result);
             Assert.Throws<ResultValueException>(() => result.ResultValue);
         }
+
+
+        [Fact]
+        public void GetHashCodeOfDefaultDoesNotThrow()
+        {
+            // Arrange
+            var result = default(Result<int, string>);
+
+            // Act
+            var exception = Record.Exception(() => result.GetHashCode());
+
+            // Assert
+            Assert.Null(exception);
+        }
+
+        [Fact]
+        public void EqualResultsHaveEqualHashCodes()
+        {
+            Assert.Equal(Result<int, string>.Ok(1).GetHashCode(), Result<int, string>.Ok(1).GetHashCode());
+            Assert.Equal(Result<int, string>.Error("e").GetHashCode(), Result<int, string>.Error("e").GetHashCode());
+        }
     }
 }

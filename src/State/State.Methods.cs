@@ -109,8 +109,28 @@ namespace Moonad
                 catch (Exception ex) { return handler(ex).Run(s); }
             });
 
+        /// <summary>
+        /// Runs <paramref name="body"/> with <paramref name="resource"/> and disposes it at the end of the run.
+        /// Since the same instance is disposed after the first run, the resulting state can only be run once.
+        /// Use the <see cref="Using{R}(Func{R}, Func{R, State{S, T}})"/> overload for a state that can be run many times.
+        /// </summary>
         public State<S, T> Using<R>(R resource, Func<R, State<S, T>> body) where R : IDisposable =>
-            TryFinally(body(resource), () => resource?.Dispose());
+            new(s =>
+            {
+                try { return body(resource).Run(s); }
+                finally { resource?.Dispose(); }
+            });
+
+        /// <summary>
+        /// Creates a new resource on every run, runs <paramref name="body"/> with it and disposes it at the end of the run.
+        /// </summary>
+        public State<S, T> Using<R>(Func<R> resourceFactory, Func<R, State<S, T>> body) where R : IDisposable =>
+            new(s =>
+            {
+                var resource = resourceFactory();
+                try { return body(resource).Run(s); }
+                finally { resource?.Dispose(); }
+            });
 
         public State<S, (T, U)> Zip<U>(State<S, T> x, State<S, U> y) =>
             new(s =>

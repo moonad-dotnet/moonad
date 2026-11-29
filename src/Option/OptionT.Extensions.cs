@@ -15,7 +15,7 @@ namespace Moonad
         public static Option<T> ToOption<T>(this T? value) where T : class
         {
             if (value is null)
-                return new Option<T>.None();
+                return Option<T>.None.Instance;
 
             return new Option<T>.Some(value);
         }
@@ -25,7 +25,7 @@ namespace Moonad
             if (value.HasValue)
                 return new Option<T>.Some(value.Value);
             
-            return new Option<T>.None();
+            return Option<T>.None.Instance;
         }
     }
 }

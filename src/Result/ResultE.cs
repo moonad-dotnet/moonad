@@ -65,9 +65,9 @@ namespace Moonad
 
         public override int GetHashCode()
         {
-            return IsOk 
-                ? base.GetHashCode()
-                : ErrorValue.GetHashCode();
+            return IsOk
+                ? 1
+                : EqualityComparer<TError>.Default.GetHashCode(_errorValue);
         }
     }
 }

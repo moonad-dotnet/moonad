@@ -370,5 +370,56 @@
             Assert.Equal(6, b);
             Assert.Equal(6, state);
         }
+
+
+        [Fact]
+        public void UsingDisposesResourceWhenBodyThrows()
+        {
+            // Arrange
+            var res = new DummyResource();
+            var st = new State<int, int>(s => (s, s));
+            var wrapped = st.Using<DummyResource>(res, _ => throw new InvalidOperationException());
+
+            // Act & Assert
+            Assert.Throws<InvalidOperationException>(() => wrapped.Run(0));
+            Assert.True(res.Disposed);
+        }
+
+        [Fact]
+        public void UsingDoesNotInvokeBodyBeforeRun()
+        {
+            // Arrange
+            var res = new DummyResource();
+            var st = new State<int, int>(s => (s, s));
+            var invoked = false;
+
+            // Act
+            st.Using(res, _ => { invoked = true; return st; });
+
+            // Assert
+            Assert.False(invoked);
+            Assert.False(res.Disposed);
+        }
+
+        [Fact]
+        public void UsingWithFactoryCreatesAndDisposesResourcePerRun()
+        {
+            // Arrange
+            var created = new List<DummyResource>();
+            var st = new State<int, int>(s => (s + 1, s + 2));
+            var wrapped = st.Using(
+                () => { var r = new DummyResource(); created.Add(r); return r; },
+                r => { Assert.False(r.Disposed); return st; });
+
+            // Act
+            var first = wrapped.Run(3);
+            var second = wrapped.Run(3);
+
+            // Assert
+            Assert.Equal((4, 5), first);
+            Assert.Equal((4, 5), second);
+            Assert.Equal(2, created.Count);
+            Assert.All(created, r => Assert.True(r.Disposed));
+        }
     }
 }

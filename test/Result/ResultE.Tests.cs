@@ -79,6 +79,25 @@
             //Assert
             Assert.False(left == right);
         }
+
+        [Fact]
+        public void GetHashCodeOfDefaultDoesNotThrow()
+        {
+            // Arrange
+            var result = default(Result<string>);
+
+            // Act
+            var exception = Record.Exception(() => result.GetHashCode());
+
+            // Assert
+            Assert.Null(exception);
+        }
+
+        [Fact]
+        public void OkResultsHaveEqualHashCodes()
+        {
+            Assert.Equal(Result<string>.Ok().GetHashCode(), Result<string>.Ok().GetHashCode());
+        }
     }
 
     public interface IError { }

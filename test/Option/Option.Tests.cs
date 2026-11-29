@@ -26,5 +26,19 @@
             Assert.True(option.IsNone);
             Assert.Throws<OptionException>(() => option.Get());
         }
+
+
+        [Fact]
+        public void NoneIsCachedPerType()
+        {
+            // Act
+            var first = Option.None<int>();
+            var second = Option.None<int>();
+            Option<string> fromNull = (string?)null;
+
+            // Assert
+            Assert.Same(first, second);
+            Assert.Same(Option.None<string>(), fromNull);
+        }
     }
 }

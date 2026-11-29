@@ -8,11 +8,11 @@ namespace Moonad
         public Option<TResult> Bind<TResult>(Func<T, Option<TResult>> binder) where TResult : notnull
         {
             if (this is None)
-                return new Option<TResult>.None();
+                return Option<TResult>.None.Instance;
 
             var result = binder(Get());
             if (result is null or None)
-                return new Option<TResult>.None();
+                return Option<TResult>.None.Instance;
 
             return result;
         }
@@ -62,7 +62,7 @@ namespace Moonad
             if (this is None || predicate(this))
                 return this;
 
-            return new None();
+            return None.Instance;
         }
 
         public TState Fold<TState>(Func<TState, T, TState> folder, TState state)

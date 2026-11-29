@@ -14,13 +14,13 @@
 
         public sealed class None : Option<T>
         {
-
+            internal static readonly None Instance = new();
         }
 
         public static implicit operator Option<T>(T? value)
         {
             if(value is null)
-                return new None();
+                return None.Instance;
 
             return new Some(value);
         }
