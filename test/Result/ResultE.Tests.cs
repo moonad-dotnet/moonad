@@ -44,6 +44,41 @@
             //Assert
             Assert.Throws<ErrorValueException>(action);
         }
+
+        [Fact]
+        public void EqualErrorsAreEqual()
+        {
+            //Arrange
+            var left = Result<string>.Error("failure");
+            var right = Result<string>.Error("failure");
+
+            //Assert
+            Assert.True(left == right);
+            Assert.True(left.Equals(right));
+            Assert.Equal(left.GetHashCode(), right.GetHashCode());
+        }
+
+        [Fact]
+        public void DifferentErrorsAreNotEqual()
+        {
+            //Arrange
+            var left = Result<string>.Error("failure");
+            var right = Result<string>.Error("other failure");
+
+            //Assert
+            Assert.False(left == right);
+        }
+
+        [Fact]
+        public void OkAndErrorAreNotEqual()
+        {
+            //Arrange
+            var left = Result<string>.Ok();
+            var right = Result<string>.Error("failure");
+
+            //Assert
+            Assert.False(left == right);
+        }
     }
 
     public interface IError { }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Moonad
 {
@@ -47,6 +48,9 @@ namespace Moonad
         {
             if (IsOk && other.IsOk)
                 return true;
+
+            if (IsError && other.IsError)
+                return EqualityComparer<TError>.Default.Equals(_errorValue, other._errorValue);
 
             return false;
         }
