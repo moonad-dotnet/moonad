@@ -81,6 +81,38 @@ public Result<User, IError> Create(...)
 }
 ```
 
+**Example 3 - Union types as errors (C# 15 / .NET 11):**
+
+A union type works as `TError`, so the signature lists every possible error and the compiler warns when a `switch` over `ErrorValue` misses one of them.
+
+```c#
+public record EmailInUse(string Email);
+public record IdentifierInUse(string Identifier);
+public union CreateUserError(EmailInUse, IdentifierInUse);
+
+public Result<User, CreateUserError> Create(string email, string identifier)
+{
+    if (users.ExistsByEmail(email))
+        return new CreateUserError(new EmailInUse(email));
+
+    if (users.ExistsByIdentifier(identifier))
+        return (CreateUserError)new IdentifierInUse(identifier);
+
+    return new User(email, identifier);
+}
+
+var result = Create(email, identifier);
+var message = result.IsOk
+    ? "User created."
+    : result.ErrorValue switch
+    {
+        EmailInUse e => $"E-mail {e.Email} already in use.",
+        IdentifierInUse i => $"Identifier {i.Identifier} already in use."
+    };
+```
+
+> C# applies only one user-defined conversion at a time, so a union case can't become a `Result` directly. Wrap it in the union first, with `new CreateUserError(...)` or a cast.
+
 ### Option
 
 This monad, also known as `Maybe`, has as its goal preventing the `NullReferenceException` by notifying the existence or absense of a value. Once a potentially null, or simply absent, value is converted to Option it's evaluated to a `Some` instance, which carry the value, or a `None` instance, which replaces the `null` and let the client works as `null` doesn't exists.
