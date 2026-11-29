@@ -64,5 +64,49 @@
             Assert.IsType<Choice<string>>(choice2.Chosen);
             Assert.Equal(asString, choice2);
         }
+
+        [Fact]
+        public void DefaultEqualsDefault()
+        {
+            //Arrange
+            Choice<int, string> left = default;
+            Choice<int, string> right = default;
+
+            //Assert
+            Assert.True(left == right);
+            Assert.Equal(left.GetHashCode(), right.GetHashCode());
+        }
+
+        [Fact]
+        public void DefaultNotEqualsValue()
+        {
+            //Arrange
+            Choice<int, string> left = default;
+            Choice<int, string> right = 10;
+
+            //Assert
+            Assert.False(left == right);
+            Assert.False(right == left);
+        }
+
+        [Fact]
+        public void DefaultConversionThrowsChoiceValueException()
+        {
+            //Arrange
+            Choice<int, string> choice = default;
+
+            //Assert
+            Assert.Throws<ChoiceValueException>(() => { int _ = choice; });
+        }
+
+        [Fact]
+        public void WrongTypeConversionThrowsChoiceValueException()
+        {
+            //Arrange
+            Choice<int, string> choice = 10;
+
+            //Assert
+            Assert.Throws<ChoiceValueException>(() => { string _ = choice; });
+        }
     }
 }

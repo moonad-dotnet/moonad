@@ -26,13 +26,19 @@ namespace Moonad
             new(choice);
 
         public static implicit operator T1(Choice<T1, T2, T3> choice) =>
-            (Choice<T1>)choice.Chosen;
+            choice.Chosen is Choice<T1> chosen
+                ? chosen
+                : throw new ChoiceValueException();
 
         public static implicit operator T2(Choice<T1, T2, T3> choice) =>
-            (Choice<T2>)choice.Chosen;
+            choice.Chosen is Choice<T2> chosen
+                ? chosen
+                : throw new ChoiceValueException();
 
         public static implicit operator T3(Choice<T1, T2, T3> choice) =>
-            (Choice<T3>)choice.Chosen;
+            choice.Chosen is Choice<T3> chosen
+                ? chosen
+                : throw new ChoiceValueException();
 
         public static bool operator ==(Choice<T1, T2, T3> left, Choice<T1, T2, T3> right) =>
             left.Equals(right);
@@ -42,6 +48,9 @@ namespace Moonad
 
         public bool Equals(Choice<T1, T2, T3> other)
         {
+            if (Chosen is null)
+                return other.Chosen is null;
+
             if (Chosen is Choice<T1> choice1 && other.Chosen is Choice<T1>)
                 return choice1.Equals(other.Chosen);
 
@@ -69,7 +78,7 @@ namespace Moonad
                 Choice<T1> choice => choice.GetHashCode(),
                 Choice<T2> choice => choice.GetHashCode(),
                 Choice<T3> choice => choice.GetHashCode(),
-                _ => throw new ChoiceValueException()
+                _ => 0
             };
         }
     }
