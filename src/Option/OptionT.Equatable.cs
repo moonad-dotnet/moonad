@@ -1,38 +1,37 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Moonad
 {
-    public abstract partial class Option<T>
+    public abstract partial class Option<T> : IEquatable<Option<T>>
     {
-        public static bool operator ==(Option<T> left, Option<T> right) =>
-            Equals(left, right);
+        public static bool operator ==(Option<T>? left, Option<T>? right) =>
+            left is null ? right is null : left.Equals(right);
 
-        public static bool operator !=(Option<T> left, Option<T> right) =>
-            !Equals(left, right);
+        public static bool operator !=(Option<T>? left, Option<T>? right) =>
+            !(left == right);
 
-        public override bool Equals(object? obj)
+        public override bool Equals(object? obj) =>
+            obj is Option<T> other && Equals(other);
+
+        public bool Equals(Option<T>? other)
         {
-            if (obj is Option<T> other)
-                return Equals(other);
+            if (other is null)
+                return false;
 
-            return false;
-        }
-
-        public bool Equals(Option<T> other)
-        {
-            if (this is None && other is None)
+            if (ReferenceEquals(this, other))
                 return true;
 
             if (this is Some left && other is Some right)
-                return left.Get().Equals(right.Get());
+                return EqualityComparer<T>.Default.Equals(left.Value, right.Value);
 
-            return false;
+            return this is None && other is None;
         }
 
         public override int GetHashCode()
         {
             if (this is Some some)
-                return some.Value.GetHashCode();
+                return EqualityComparer<T>.Default.GetHashCode(some.Value);
 
             return 0;
         }

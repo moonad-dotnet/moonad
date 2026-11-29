@@ -12,7 +12,7 @@
             Result<int, string> result = expected;
 
             Assert.True(result);
-            Assert.Equal<int>(expected, result);
+            Assert.Equal(expected, result.ResultValue);
             Assert.Throws<ErrorValueException>(() => result.ErrorValue);
         }
 

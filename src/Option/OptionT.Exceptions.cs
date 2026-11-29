@@ -5,8 +5,8 @@ namespace Moonad
     public abstract partial class Option<T>
     {
         internal static OptionException NoneValueException() =>
-            new ();
+            new();
     }
 
-    public sealed class OptionException() : Exception("Instances of 'None' does not hold values.") { }
+    public sealed class OptionException() : InvalidOperationException("Instances of 'None' does not hold values.") { }
 }

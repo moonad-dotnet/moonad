@@ -67,7 +67,7 @@
             State<int, int> next(int v) => new(s => (v * 3, s + v));
 
             // Act
-            var bound = a.Bind(next, a);
+            var bound = a.Bind(next);
             var (value, state) = bound.Run(1);
 
             // Assert
@@ -86,7 +86,7 @@
                 executed = true;
                 return (s + 10, s + 1);
             });
-            var delayed = new State<int, int>(s => (s, s)).Delay(body);
+            var delayed = Moonad.State.Delay(body);
 
             // Act
             var (value, state) = delayed.Run(0);
@@ -101,10 +101,8 @@
         public void GetReturnsCurrentState()
         {
             // Arrange
-            var st = new State<int, int>(s => (s, s));
-
             // Act
-            var (value, state) = st.Get().Run(7);
+            var (value, state) = Moonad.State.Get<int>().Run(7);
 
             // Assert
             Assert.Equal(7, value);
@@ -115,10 +113,8 @@
         public void GetsMapsStateToValueWithoutChangingState()
         {
             // Arrange
-            var st = new State<int, int>(s => (s, s));
-
             // Act
-            var (value, state) = st.Gets(s => s * 2).Run(4);
+            var (value, state) = Moonad.State.Gets<int, int>(s => s * 2).Run(4);
 
             // Assert
             Assert.Equal(8, value);
@@ -131,7 +127,7 @@
             // Arrange
             State<int, int> f(int t) => new(s => (t + s, s + 1));
             State<int, string> g(int u) => new(s => ($"{u}-{s}", s + u));
-            var k = new State<int, int>(s => (s, s)).Kleisli(f, g);
+            var k = Moonad.State.Kleisli<int, int, int, string>(f, g);
 
             // Act
             var (value, state) = k(5).Run(3);
@@ -164,7 +160,7 @@
             var st = new State<int, int>(s => (s + 2, s + 3));
 
             // Act
-            var mapped = st.Map(x => x - 1, st);
+            var mapped = st.Map(x => x - 1);
             var (value, state) = mapped.Run(2);
 
             // Assert
@@ -180,7 +176,7 @@
             var y = new State<int, int>(s => (s * 2, s + 3));
 
             // Act
-            var res = x.Lift2((a, b) => a + b, x, y);
+            var res = x.Lift2(y, (a, b) => a + b);
             var (value, state) = res.Run(2);
 
             // Assert
@@ -197,7 +193,7 @@
             var y = new State<int, int>(s => (s * 2, s + 3));
 
             // Act
-            var res = x.Map2((a, b) => a * b, x, y);
+            var res = x.Map2(y, (a, b) => a * b);
             var (value, state) = res.Run(3);
 
             // Assert
@@ -215,7 +211,7 @@
             var z = new State<int, int>(s => (s - 1, s + 4));
 
             // Act
-            var res = x.Map3((a, b, c) => a + b + c, x, y, z);
+            var res = x.Map3(y, z, (a, b, c) => a + b + c);
             var (value, state) = res.Run(2);
 
             // Assert
@@ -228,10 +224,8 @@
         public void ModifyTransformsStateReturnsUnit()
         {
             // Arrange
-            var st = new State<int, int>(s => (s, s));
-
             // Act
-            var res = st.Modify(s => s + 5);
+            var res = Moonad.State.Modify<int>(s => s + 5);
             var (value, state) = res.Run(10);
 
             // Assert
@@ -243,10 +237,8 @@
         public void PutSetsNewStateReturnsUnit()
         {
             // Arrange
-            var st = new State<int, int>(s => (s, s));
-
             // Act
-            var res = st.Put(99);
+            var res = Moonad.State.Put(99);
             var (value, state) = res.Run(10);
 
             // Assert
@@ -262,7 +254,7 @@
             var y = new State<int, int>(s => (s * 3, s + 2));
 
             // Act
-            var seq = y.SequenceRight(x, y);
+            var seq = x.SequenceRight(y);
             var (value, state) = seq.Run(2);
 
             // Assert
@@ -278,7 +270,7 @@
             var y = new State<int, int>(s => (s * 3, s + 2));
 
             // Act
-            var seq = x.SequenceLeft(x, y);
+            var seq = x.SequenceLeft(y);
             var (value, state) = seq.Run(2);
 
             // Assert
@@ -292,7 +284,7 @@
         {
             // Arrange
             var ex = new InvalidOperationException("boom");
-            var st = new State<int, int>(s => (s, s)).Throw(ex);
+            var st = Moonad.State.Throw<int, int>(ex);
 
             // Act & Assert
             Assert.Throws<InvalidOperationException>(() => st.Run(0));
@@ -304,7 +296,7 @@
             // Arrange
             var called = false;
             var body = new State<int, int>(s => (s + 1, s + 2));
-            var wrapped = body.TryFinally(body, () => called = true);
+            var wrapped = body.TryFinally(() => called = true);
 
             // Act
             var (value, state) = wrapped.Run(1);
@@ -320,7 +312,7 @@
         {
             // Arrange
             var exBody = new State<int, int>(_ => throw new InvalidOperationException("boom"));
-            var handled = exBody.TryWith(exBody, _ => new State<int, int>(s => (999, s + 1)));
+            var handled = exBody.TryWith(_ => new State<int, int>(s => (999, s + 1)));
 
             // Act
             var (value, state) = handled.Run(0);
@@ -342,7 +334,7 @@
             // Arrange
             var res = new DummyResource();
             var st = new State<int, int>(s => (s + 1, s + 2));
-            var wrapped = st.Using(res, _ => st);
+            var wrapped = Moonad.State.Using(res, _ => st);
 
             // Act
             var (value, state) = wrapped.Run(3);
@@ -361,7 +353,7 @@
             var y = new State<int, int>(s => (s * 2, s + 3));
 
             // Act
-            var zipped = x.Zip(x, y);
+            var zipped = x.Zip(y);
             var ((a, b), state) = zipped.Run(2);
 
             // Assert
@@ -378,7 +370,7 @@
             // Arrange
             var res = new DummyResource();
             var st = new State<int, int>(s => (s, s));
-            var wrapped = st.Using<DummyResource>(res, _ => throw new InvalidOperationException());
+            var wrapped = Moonad.State.Using<int, int, DummyResource>(res, _ => throw new InvalidOperationException());
 
             // Act & Assert
             Assert.Throws<InvalidOperationException>(() => wrapped.Run(0));
@@ -394,7 +386,7 @@
             var invoked = false;
 
             // Act
-            st.Using(res, _ => { invoked = true; return st; });
+            Moonad.State.Using(res, _ => { invoked = true; return st; });
 
             // Assert
             Assert.False(invoked);
@@ -407,7 +399,7 @@
             // Arrange
             var created = new List<DummyResource>();
             var st = new State<int, int>(s => (s + 1, s + 2));
-            var wrapped = st.Using(
+            var wrapped = Moonad.State.Using(
                 () => { var r = new DummyResource(); created.Add(r); return r; },
                 r => { Assert.False(r.Disposed); return st; });
 

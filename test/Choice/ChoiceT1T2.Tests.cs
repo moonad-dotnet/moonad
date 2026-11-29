@@ -40,8 +40,8 @@
             Choice<string, int> choice2 = value2;
 
             //Assert
-            Assert.Equal<int>(value1, choice1);
-            Assert.Equal<int>(value2, choice2);
+            Assert.Equal(value1, (int)choice1);
+            Assert.Equal(value2, (int)choice2);
         }
 
         [Fact]
@@ -60,7 +60,7 @@
 
             //Assert
             Assert.IsType<Choice<int>>(choice1.Chosen);
-            Assert.Equal<int>(asInt, choice1);
+            Assert.Equal(asInt, (int)choice1);
             Assert.IsType<Choice<string>>(choice2.Chosen);
             Assert.Equal(asString, choice2);
         }
@@ -96,7 +96,7 @@
             Choice<int, string> choice = default;
 
             //Assert
-            Assert.Throws<ChoiceValueException>(() => { int _ = choice; });
+            Assert.Throws<ChoiceValueException>(() => { int _ = (int)choice; });
         }
 
         [Fact]
@@ -106,7 +106,7 @@
             Choice<int, string> choice = 10;
 
             //Assert
-            Assert.Throws<ChoiceValueException>(() => { string _ = choice; });
+            Assert.Throws<ChoiceValueException>(() => { string _ = (string)choice; });
         }
     }
 }

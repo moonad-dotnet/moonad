@@ -15,8 +15,8 @@
             var failure = Result<int, string>.Error(expectedError);
 
             //Assert
-            Assert.Equal<int>(expectedSuccess, success.Bind(binder));
-            Assert.Equal(expectedError, failure.Bind(binder));
+            Assert.Equal(expectedSuccess, success.Bind(binder).ResultValue);
+            Assert.Equal(expectedError, failure.Bind(binder).ErrorValue);
         }
 
         [Fact]
@@ -61,7 +61,7 @@
             var failureValue = failure.DefaultValue(defaultValue);
 
             //Assert
-            Assert.Equal<int>(success, successValue);
+            Assert.Equal(success.ResultValue, successValue);
             Assert.Equal(defaultValue, failureValue);
         }
 
@@ -184,34 +184,32 @@
         public void Map()
         {
             //Arrange
-            string expectedSuccess = "Success!";
-            byte expectedFailure = 127;
+            var success = Result<int, byte>.Ok(10);
+            var failure = Result<int, byte>.Error(127);
 
-            Result<string, byte> mapping(int x) => (x > 0) ? expectedSuccess : expectedFailure;
-
-            Result<int, byte> success = 10;
-            Result<int, byte> failure = 0;
+            //Act
+            var mappedSuccess = success.Map(x => $"Value: {x}");
+            var mappedFailure = failure.Map(x => $"Value: {x}");
 
             //Assert
-            Assert.Equal(expectedSuccess, success.Map(mapping));
-            Assert.Equal<byte>(expectedFailure, failure.Map(mapping));
+            Assert.Equal("Value: 10", mappedSuccess.ResultValue);
+            Assert.Equal((byte)127, mappedFailure.ErrorValue);
         }
 
         [Fact]
         public void MapError()
         {
             //Arrange
-            int expectedSuccess = 0x000;
-            string expectedFailure = "Error!";
-
-            Result<int, string> mapping(int x) => Result<int, string>.Error(expectedFailure);
-
-            var success = Result<int, int>.Ok(expectedSuccess);
+            var success = Result<int, int>.Ok(0);
             var failure = Result<int, int>.Error(0xFFF);
 
+            //Act
+            var mappedSuccess = success.MapError(e => $"Error {e}");
+            var mappedFailure = failure.MapError(e => $"Error {e}");
+
             //Assert
-            Assert.Equal<int>(expectedSuccess, success.MapError(mapping));
-            Assert.Equal(expectedFailure, failure.MapError(mapping));
+            Assert.Equal(0, mappedSuccess.ResultValue);
+            Assert.Equal("Error 4095", mappedFailure.ErrorValue);
         }
 
         [Fact]
@@ -226,6 +224,7 @@
             var emptyList = failure.ToArray();
 
             //Assert
+            Assert.IsType<string[]>(filledList);
             Assert.Single(filledList);
             Assert.Empty(emptyList);
         }
@@ -259,7 +258,7 @@
 
             //Assert
             Assert.True(some.IsSome);
-            Assert.Equal<int>(some, success);
+            Assert.Equal(success.ResultValue, some.Get());
             Assert.True(none.IsNone);
         }
     }

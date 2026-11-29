@@ -2,15 +2,15 @@
 
 namespace Moonad
 {
-    public class ResultValueException : ApplicationException
+    public class ResultValueException : InvalidOperationException
     {
-        public ResultValueException() : base() { }
+        public ResultValueException() : base("Instances of 'Error' does not hold result values.") { }
         public ResultValueException(string message) : base(message) { }
     }
 
-    public class ErrorValueException : ApplicationException
+    public class ErrorValueException : InvalidOperationException
     {
-        public ErrorValueException() : base() { }
+        public ErrorValueException() : base("Instances of 'Ok' does not hold error values.") { }
         public ErrorValueException(string message) : base(message) { }
     }
 }

@@ -7,87 +7,43 @@ namespace Moonad
     {
         public Option<TResult> Bind<TResult>(Func<T, Option<TResult>> binder) where TResult : notnull
         {
-            if (this is None)
+            if (this is not Some some)
                 return Option<TResult>.None.Instance;
 
-            var result = binder(Get());
-            if (result is null or None)
-                return Option<TResult>.None.Instance;
-
-            return result;
+            return binder(some.Value) ?? Option<TResult>.None.Instance;
         }
 
-        public bool Contains(T value)
+        public bool Contains(T value) =>
+            this is Some some && EqualityComparer<T>.Default.Equals(some.Value, value);
+
+        public int Count() =>
+            this is Some ? 1 : 0;
+
+        public T DefaultValue(T defaultValue) =>
+            this is Some some ? some.Value : defaultValue;
+
+        public T DefaultWith(Func<T> defaultFunc) =>
+            this is Some some ? some.Value : defaultFunc();
+
+        public bool Exists(Func<T, bool> predicate) =>
+            this is Some some && predicate(some.Value);
+
+        public Option<T> Filter(Func<T, bool> predicate)
         {
-            if (this is None)
-                return false;
-
-            return Get()!.Equals(value);
-        }
-
-        public int Count()
-        {
-            if (this is None)
-                return 0;
-
-            return 1;
-        }
-
-        public T DefaultValue(T defaultValue)
-        {
-            if (this is None)
-                return defaultValue;
-
-            return Get();
-        }
-
-        public T DefaultWith(Func<T> defaultFunc)
-        {
-            if (this is None)
-                return defaultFunc();
-
-            return Get();
-        }
-
-        public bool Exists(Func<T, bool> predicate)
-        {
-            if (this is None)
-                return false;
-
-            return predicate(Get());
-        }
-
-        public Option<T> Filter(Func<Option<T>, bool> predicate)
-        {
-            if (this is None || predicate(this))
+            if (this is Some some && predicate(some.Value))
                 return this;
 
             return None.Instance;
         }
 
-        public TState Fold<TState>(Func<TState, T, TState> folder, TState state)
-        {
-            if (this is None)
-                return state;
+        public TState Fold<TState>(Func<TState, T, TState> folder, TState state) =>
+            this is Some some ? folder(state, some.Value) : state;
 
-            return folder(state, Get());
-        }
+        public TState FoldBack<TState>(Func<T, TState, TState> folder, TState state) =>
+            this is Some some ? folder(some.Value, state) : state;
 
-        public TState FoldBack<TState>(Func<T, TState, TState> folder, TState state)
-        {
-            if (this is None)
-                return state;
-
-            return folder(Get(), state);
-        }
-
-        public bool ForAll(Func<T, bool> predicate)
-        {
-            if (this is None)
-                return true;
-
-            return predicate(Get());
-        }
+        public bool ForAll(Func<T, bool> predicate) =>
+            this is not Some some || predicate(some.Value);
 
         public T Get()
         {
@@ -100,97 +56,63 @@ namespace Moonad
         public void Iter(Action<T> action)
         {
             if (this is Some some)
-                action(some.Get());
+                action(some.Value);
         }
 
-        public Option<TResult> Map<TResult>(Func<T, Option<TResult>> mapping) where TResult : notnull
+        /// <summary>
+        /// Applies <paramref name="mapping"/> to the value of a <see cref="Some"/> instance.
+        /// A <c>null</c> returned by <paramref name="mapping"/> results in <see cref="None"/>.
+        /// </summary>
+        public Option<TResult> Map<TResult>(Func<T, TResult> mapping) where TResult : notnull
         {
-            if (this is None)
-                return Option.None<TResult>();
+            if (this is Some some)
+                return mapping(some.Value);
 
-            return mapping(Get());
+            return Option<TResult>.None.Instance;
         }
 
-        public Option<T> Map(Func<T, Option<T>> mapping)
+        public Option<TResult> Map2<T2, TResult>(Option<T2> option2, Func<T, T2, TResult> mapping)
+            where T2 : notnull where TResult : notnull
         {
-            return Map<T>(mapping);
+            if (this is Some some && option2 is Option<T2>.Some some2)
+                return mapping(some.Value, some2.Value);
+
+            return Option<TResult>.None.Instance;
         }
 
-        public Option<TResult> Map2<TResult>(Option<T> option2, Func<T, T, Option<TResult>> mapping) where TResult: notnull
+        public Option<TResult> Map3<T2, T3, TResult>(Option<T2> option2, Option<T3> option3, Func<T, T2, T3, TResult> mapping)
+            where T2 : notnull where T3 : notnull where TResult : notnull
         {
-            if (this is None || option2 is None)
-                return Option.None<TResult>();
+            if (this is Some some && option2 is Option<T2>.Some some2 && option3 is Option<T3>.Some some3)
+                return mapping(some.Value, some2.Value, some3.Value);
 
-            return mapping(Get(), option2.Get());
-        }
-
-        public Option<T> Map2(Option<T> option2, Func<T, T, Option<T>> mapping)
-        {
-            return Map2<T>(option2, mapping);
-        }
-
-        public Option<TResult> Map3<TResult>(Option<T> option2, Option<T> option3, Func<T, T, T, Option<TResult>> mapping) where TResult : notnull
-        {
-            if (this is None || option2 is None || option3 is None)
-                return Option.None<TResult>();
-
-            return mapping(Get(), option2.Get(), option3.Get());
-        }
-
-        public Option<T> Map3(Option<T> option2, Option<T> option3, Func<T, T, T, Option<T>> mapping)
-        {
-            return Map3<T>(option2, option3, mapping);
+            return Option<TResult>.None.Instance;
         }
 
         public void Match(Action<T> some, Action none)
         {
             if (this is Some s)
             {
-                some(s.Get());
+                some(s.Value);
                 return;
             }
 
             none();
         }
 
-        public TResult Match<TResult>(Func<T, TResult> some, Func<TResult> none)
-        {
-            if (this is Some s)
-                return some(s.Get());
+        public TResult Match<TResult>(Func<T, TResult> some, Func<TResult> none) =>
+            this is Some s ? some(s.Value) : none();
 
-            return none();
-        }
+        public Option<T> OrElse(Option<T> ifNone) =>
+            this is Some ? this : ifNone;
 
-        public Option<T> OrElse(Option<T> ifNone)
-        {
-            if (this is None)
-                return ifNone;
+        public Option<T> OrElseWith(Func<Option<T>> ifNoneFunc) =>
+            this is Some ? this : ifNoneFunc();
 
-            return this;
-        }
+        public T[] ToArray() =>
+            this is Some some ? [some.Value] : [];
 
-        public Option<T> OrElseWith(Func<Option<T>> ifNoneFunc)
-        {
-            if (this is Some)
-                return this;
-
-            return ifNoneFunc();
-        }
-
-        public T[] ToArray()
-        {
-            if (this is None)
-                return [];
-
-            return [Get()];
-        }
-
-        public List<T> ToList()
-        {
-            if (this is None)
-                return [];
-
-            return [Get()];
-        }
+        public List<T> ToList() =>
+            this is Some some ? [some.Value] : [];
     }
 }

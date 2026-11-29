@@ -8,5 +8,5 @@ namespace Moonad
             new("This instance has no value.");
     }
 
-    public class ValueOptionException(string message) : Exception(message) { }
+    public sealed class ValueOptionException(string message) : InvalidOperationException(message) { }
 }

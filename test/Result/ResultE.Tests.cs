@@ -14,10 +14,10 @@
         }
 
         [Fact]
-        public void ImplicitOk()
+        public void Ok()
         {
             //Act
-            Result<IError> result = true;
+            var result = Result<IError>.Ok();
 
             //Assert
             Assert.True(result);
@@ -33,16 +33,6 @@
             //Assert
             Assert.False(result);
             Assert.IsType<DummyError>(result.ErrorValue);
-        }
-
-        [Fact]
-        public void ImplicitError()
-        {
-            //Arrange
-            static void action() { Result<IError> result = false; }
-
-            //Assert
-            Assert.Throws<ErrorValueException>(action);
         }
 
         [Fact]

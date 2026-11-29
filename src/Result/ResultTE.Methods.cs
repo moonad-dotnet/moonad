@@ -5,123 +5,56 @@ namespace Moonad
 {
     public readonly partial struct Result<TResult, TError>
     {
-        public Result<U, TError> Bind<U>(Func<TResult, Result<U, TError>> binder) where U : notnull
-        {
-            if (IsOk)
-                return binder(ResultValue);
+        public Result<U, TError> Bind<U>(Func<TResult, Result<U, TError>> binder) where U : notnull =>
+            IsOk ? binder(_resultValue) : Result<U, TError>.Error(_resultError);
 
-            return new Result<U, TError>(ErrorValue);
-        }
+        public bool Contains(TResult value) =>
+            IsOk && EqualityComparer<TResult>.Default.Equals(_resultValue, value);
 
-        public bool Contains(TResult value)
-        { 
-            if(!IsOk)
-                return false;
+        public int Count() =>
+            IsOk ? 1 : 0;
 
-            return Equals(value);
-        }
+        public TResult DefaultValue(TResult defaultValue) =>
+            IsOk ? _resultValue : defaultValue;
 
-        public int Count()
-        { 
-            return IsOk
-                ? 1
-                : 0;
-        }
+        public TResult DefaultWith(Func<TError, TResult> defaultFunc) =>
+            IsOk ? _resultValue : defaultFunc(_resultError);
 
-        public TResult DefaultValue(TResult defaultValue) 
-        {
-            if (IsOk)
-                return ResultValue;
+        public bool Exists(Func<TResult, bool> predicate) =>
+            IsOk && predicate(_resultValue);
 
-            return defaultValue;
-        }
+        public TState Fold<TState>(Func<TState, TResult, TState> folder, TState state) =>
+            IsOk ? folder(state, _resultValue) : state;
 
-        public TResult DefaultWith(Func<TError, TResult> defaultFunc)
-        {
-            if (IsOk)
-                return ResultValue;
+        public TState FoldBack<TState>(Func<TResult, TState, TState> folder, TState state) =>
+            IsOk ? folder(_resultValue, state) : state;
 
-            return defaultFunc(ErrorValue);
-        }
-
-        public bool Exists(Func<TResult, bool> predicate) 
-        { 
-            if(!IsOk)
-                return false;
-
-            return predicate(ResultValue);
-        }
-
-        public TState Fold<TState>(Func<TState, TResult, TState> folder, TState state)
-        {
-            if (!IsOk)
-                return state;
-
-            return folder(state, ResultValue);
-        }
-
-        public TState FoldBack<TState>(Func<TResult, TState, TState> folder, TState state)
-        {
-            if (!IsOk)
-                return state;
-
-            return folder(ResultValue, state);
-        }
-
-        public bool ForAll(Func<TResult, bool> predicate)
-        { 
-            if(!IsOk)
-                return true;
-
-            return predicate(ResultValue);
-        }
+        public bool ForAll(Func<TResult, bool> predicate) =>
+            !IsOk || predicate(_resultValue);
 
         public void Iter(Action<TResult> action)
         {
-            if(!IsOk)
-                return;
-
-            action(ResultValue);
+            if (IsOk)
+                action(_resultValue);
         }
 
-        public Result<U, TError> Map<U>(Func<TResult, Result<U, TError>> mapping) where U : notnull
-        { 
-            if(!IsOk)
-                return new Result<U, TError>(ErrorValue);
+        public Result<U, TError> Map<U>(Func<TResult, U> mapping) where U : notnull =>
+            IsOk
+                ? Result<U, TError>.Ok(mapping(_resultValue))
+                : Result<U, TError>.Error(_resultError);
 
-            return mapping(ResultValue);
-        }
+        public Result<TResult, U> MapError<U>(Func<TError, U> mapping) where U : notnull =>
+            IsOk
+                ? Result<TResult, U>.Ok(_resultValue)
+                : Result<TResult, U>.Error(mapping(_resultError));
 
-        public Result<TResult, U> MapError<U>(Func<TError, Result<TResult, U>> mapping) where U : notnull
-        {
-            if (!IsOk)
-                return mapping(ErrorValue);
-            
-            return new Result<TResult, U>(ResultValue);
-        }
+        public TResult[] ToArray() =>
+            IsOk ? [_resultValue] : [];
 
-        public Array ToArray()
-        { 
-            if(!IsOk)
-                return Array.Empty<TResult>();
+        public List<TResult> ToList() =>
+            IsOk ? [_resultValue] : [];
 
-            return new []{ ResultValue };
-        }
-
-        public List<TResult> ToList() 
-        {
-            if (!IsOk)
-                return [];
-
-            return [ResultValue];
-        }
-
-        public Option<TResult> ToOption() 
-        { 
-            if(IsOk)
-                return ResultValue;
-
-            return Option.None<TResult>();
-        }
+        public Option<TResult> ToOption() =>
+            IsOk ? _resultValue : Option.None<TResult>();
     }
 }

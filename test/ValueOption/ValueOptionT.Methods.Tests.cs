@@ -181,7 +181,7 @@
             ValueOption<byte> option = nullable;
 
             //Assert
-            Assert.Throws<ValueOptionException>(() => option > 0);
+            Assert.Throws<ValueOptionException>(() => (byte)option > 0);
         }
 
         [Theory]

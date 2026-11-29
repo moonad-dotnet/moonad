@@ -181,7 +181,7 @@
             Option<string> option = nullableString;
 
             //Assert
-            Assert.Throws<OptionException>(() => string.IsNullOrWhiteSpace(option));
+            Assert.Throws<OptionException>(() => (string)option);
         }
 
         [Theory]
@@ -232,7 +232,7 @@
         {
             //Arrange
             Option<int> option = 10;
-            var option2 = 20;
+            Option<int> option2 = 20;
 
             //Act
             var result = option.Map2(option2, (x, y) => x * y);

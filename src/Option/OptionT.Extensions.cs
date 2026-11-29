@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Moonad
+﻿namespace Moonad
 {
     public static class OptionExtensions
     {
@@ -9,7 +7,7 @@ namespace Moonad
             if (value is Option<Option<T>>.Some some)
                 return some.Value;
 
-            return Option.None<T>();
+            return Option<T>.None.Instance;
         }
 
         public static Option<T> ToOption<T>(this T? value) where T : class
@@ -23,8 +21,8 @@ namespace Moonad
         public static Option<T> ToOption<T>(this T? value) where T : struct
         {
             if (value.HasValue)
-                return new Option<T>.Some(value.Value);
-            
+                return new Option<T>.Some(value.GetValueOrDefault());
+
             return Option<T>.None.Instance;
         }
     }

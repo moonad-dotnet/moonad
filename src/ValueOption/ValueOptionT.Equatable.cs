@@ -13,29 +13,17 @@ namespace Moonad
 
         public bool Equals(ValueOption<T> other)
         {
-            if (IsNone && other.IsNone)
-                return true;
-
-            if (IsSome && other.IsSome)
-                return EqualityComparer<T>.Default.Equals(Value.GetValueOrDefault(), other.Value.GetValueOrDefault());
-
-            return false;
-        }
-
-        public override bool Equals(object obj)
-        {
-            if(obj is null || obj is not ValueOption<T> other)
+            if (Value.HasValue != other.Value.HasValue)
                 return false;
 
-            return Equals(other);
+            return !Value.HasValue
+                || EqualityComparer<T>.Default.Equals(Value.GetValueOrDefault(), other.Value.GetValueOrDefault());
         }
 
-        public override int GetHashCode()
-        {
-            if (IsSome)
-                return Value.GetHashCode();
+        public override bool Equals(object? obj) =>
+            obj is ValueOption<T> other && Equals(other);
 
-            return 0;
-        }
+        public override int GetHashCode() =>
+            Value.HasValue ? EqualityComparer<T>.Default.GetHashCode(Value.GetValueOrDefault()) : 0;
     }
 }

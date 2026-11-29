@@ -4,140 +4,93 @@ namespace Moonad
 {
     public sealed partial class State<S, T>
     {
-        public (T, S) Run(S initial)
-            => Function(initial);
+        public (T, S) Run(S initial) =>
+            Function(initial);
 
-        public T Eval(S initial)
-            => Function(initial).Value;
+        public T Eval(S initial) =>
+            Function(initial).Value;
 
-        public S Exec(S initial)
-            => Function(initial).State;
+        public S Exec(S initial) =>
+            Function(initial).State;
 
+        /// <summary>
+        /// Runs <paramref name="sf"/> and then this state, applying the resulting function to this state's value.
+        /// </summary>
         public State<S, U> Apply<U>(State<S, Func<T, U>> sf) =>
             new(s =>
             {
-                var (f, s2) = sf.Run(s);
-                var (x, s3) = Run(s2);
+                var (f, s2) = sf.Function(s);
+                var (x, s3) = Function(s2);
                 return (f(x), s3);
             });
 
-        public State<S, U> Bind<U>(Func<T, State<S, U>> f, State<S, T> state) =>
+        public State<S, U> Bind<U>(Func<T, State<S, U>> binder) =>
             new(s =>
             {
-                var (value, newState) = state.Run(s);
-                return f(value).Run(newState);
+                var (value, newState) = Function(s);
+                return binder(value).Function(newState);
             });
 
-        public State<S, T> Delay(Func<State<S, T>> body) =>
-            new(s => body().Run(s));
-
-        public State<S, S> Get() =>
-            new(s => (s, s));
-
-        public State<S, T> Gets(Func<S, T> f) =>
-            new(s => (f(s), s));
-
-        public Func<T, State<S, V>> Kleisli<U, V>(Func<T, State<S, U>> f, Func<U, State<S, V>> g) =>
-            t => new State<S, V>(s =>
-                 {
-                    var (u, i) = f(t).Run(s);
-                    var (x, y) = g(u).Run(i);
-                    return (x, y);
-                 });
-
         public State<S, U> Lift<U>(Func<T, U> f) =>
-            Map(f, this);
+            Map(f);
 
-        public State<S, V> Lift2<U, V>(Func<T, U, V> f, State<S, T> x, State<S, U> y) =>
-            Map2(f, x, y);
+        public State<S, V> Lift2<U, V>(State<S, U> other, Func<T, U, V> f) =>
+            Map2(other, f);
 
-        public State<S, U> Map<U>(Func<T, U> f, State<S, T> state) =>
+        public State<S, U> Map<U>(Func<T, U> f) =>
             new(s =>
             {
-                var (value, newState) = state.Run(s);
+                var (value, newState) = Function(s);
                 return (f(value), newState);
             });
 
-        public State<S, V> Map2<U, V>(Func<T, U, V> f, State<S, T> x, State<S, U> y) =>
+        public State<S, V> Map2<U, V>(State<S, U> other, Func<T, U, V> f) =>
             new(s =>
             {
-                var (a, s2) = x.Run(s);
-                var (b, s3) = y.Run(s2);
+                var (a, s2) = Function(s);
+                var (b, s3) = other.Function(s2);
                 return (f(a, b), s3);
             });
 
-        public State<S, W> Map3<U, V, W>(Func<T, U, V, W> f, State<S, T> x, State<S, U> y, State<S, V> z) =>
+        public State<S, W> Map3<U, V, W>(State<S, U> second, State<S, V> third, Func<T, U, V, W> f) =>
             new(s =>
             {
-                var (a, s2) = x.Run(s);
-                var (b, s3) = y.Run(s2);
-                var (c, s4) = z.Run(s3);
+                var (a, s2) = Function(s);
+                var (b, s3) = second.Function(s2);
+                var (c, s4) = third.Function(s3);
                 return (f(a, b, c), s4);
             });
 
-        public State<S, Unit> Modify(Func<S, S> f) =>
-            new(s => (Unit.Value, f(s)));
+        /// <summary>Runs this state and then <paramref name="next"/>, keeping the value of <paramref name="next"/>.</summary>
+        public State<S, U> SequenceRight<U>(State<S, U> next) =>
+            new(s => next.Function(Function(s).State));
 
-        public State<S, Unit> Put(S newState) =>
-            new(_ => (Unit.Value, newState));
-
-        public State<S, U> SequenceRight<U>(State<S, T> x, State<S, U> y) =>
-            new(s => y.Run(x.Run(s).Item2));
-
-        public State<S, T> SequenceLeft<U>(State<S, T> x, State<S, U> y) =>
+        /// <summary>Runs this state and then <paramref name="next"/>, keeping the value of this state.</summary>
+        public State<S, T> SequenceLeft<U>(State<S, U> next) =>
             new(s =>
             {
-                var (vx, s2) = x.Run(s);
-                var (_, s3) = y.Run(s2);
-                return (vx, s3);
+                var (value, s2) = Function(s);
+                return (value, next.Function(s2).State);
             });
 
-        public State<S, T> Throw(Exception ex) =>
-            new(_ => throw ex);
-
-        public State<S, T> TryFinally(State<S, T> body, Action compensation) =>
+        public State<S, T> TryFinally(Action compensation) =>
             new(s =>
             {
-                try { return body.Run(s); }
+                try { return Function(s); }
                 finally { compensation(); }
             });
 
-        public State<S, T> TryWith(State<S, T> body, Func<Exception, State<S, T>> handler) =>
-            new(s =>
-            {
-                try { return body.Run(s); }
-                catch (Exception ex) { return handler(ex).Run(s); }
-            });
-
         /// <summary>
-        /// Runs <paramref name="body"/> with <paramref name="resource"/> and disposes it at the end of the run.
-        /// Since the same instance is disposed after the first run, the resulting state can only be run once.
-        /// Use the <see cref="Using{R}(Func{R}, Func{R, State{S, T}})"/> overload for a state that can be run many times.
+        /// Runs this state and, if it throws, runs the state returned by <paramref name="handler"/> from the original input state.
         /// </summary>
-        public State<S, T> Using<R>(R resource, Func<R, State<S, T>> body) where R : IDisposable =>
+        public State<S, T> TryWith(Func<Exception, State<S, T>> handler) =>
             new(s =>
             {
-                try { return body(resource).Run(s); }
-                finally { resource?.Dispose(); }
+                try { return Function(s); }
+                catch (Exception ex) { return handler(ex).Function(s); }
             });
 
-        /// <summary>
-        /// Creates a new resource on every run, runs <paramref name="body"/> with it and disposes it at the end of the run.
-        /// </summary>
-        public State<S, T> Using<R>(Func<R> resourceFactory, Func<R, State<S, T>> body) where R : IDisposable =>
-            new(s =>
-            {
-                var resource = resourceFactory();
-                try { return body(resource).Run(s); }
-                finally { resource?.Dispose(); }
-            });
-
-        public State<S, (T, U)> Zip<U>(State<S, T> x, State<S, U> y) =>
-            new(s =>
-            {
-                var (a, s2) = x.Run(s);
-                var (b, s3) = y.Run(s2);
-                return ((a, b), s3);
-            });
+        public State<S, (T, U)> Zip<U>(State<S, U> other) =>
+            Map2(other, (a, b) => (a, b));
     }
 }

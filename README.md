@@ -40,6 +40,10 @@ public Choice<int, string> Choose(bool returnInt)
 
     return "This is a Choice!";
 }
+
+var description = Choose(true).Match(
+    number => $"A number: {number}",
+    text => $"A text: {text}");
 ```
 
 ### Result
@@ -97,7 +101,7 @@ if(option.IsNone)
 **Example 2 - Creating an Option explicitly:**
 ```c#
 public Option<int> ReturnWhenGreaterThanZero(int input) =>
-    input > 0 ? input : Option.None<T>;
+    input > 0 ? input : Option.None<int>();
 ```
 
 ### ValueOption
@@ -119,7 +123,7 @@ if(option.IsNone)
 **Example 2 - Creating an Option explicitly:**
 ```c#
 public ValueOption<int> ReturnWhenGreaterThanZero(int input) =>
-    input > 0 ? input : ValueOption<int>.None;
+    input > 0 ? input : ValueOption<int>.None();
 ```
 
 ### State
@@ -130,7 +134,7 @@ The `State<T, S>` is a functional abstraction that encapsulates computations tha
 
 ```csharp
 var state = new State<int, int>(s => (s + 1, s + 2));
-var mapped = state.Map(x => x * 2, state);
+var mapped = state.Map(x => x * 2);
 var (value, newState) = mapped.Run(3);
 // value: 8 ((3 + 1) * 2)
 // newState: 5 (3 + 2)

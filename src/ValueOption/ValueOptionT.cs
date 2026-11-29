@@ -4,46 +4,32 @@
     {
         private readonly T? Value;
 
-        public bool IsSome => Value is not null;
-        public bool IsNone => !IsSome;
+        public bool IsSome => Value.HasValue;
+        public bool IsNone => !Value.HasValue;
 
-        private ValueOption(T? value) => 
+        private ValueOption(T? value) =>
             Value = value;
 
-        public static implicit operator ValueOption<T>(T? value)
-        { 
-            if(value.HasValue)
-                return new(value.Value);
+        public static implicit operator ValueOption<T>(T? value) =>
+            new(value);
 
-            return new(null);
-        }
+        /// <summary>
+        /// Returns the value held by a Some instance.
+        /// </summary>
+        /// <exception cref="ValueOptionException">When the instance is None.</exception>
+        public static explicit operator T(ValueOption<T> option) =>
+            option.Get();
 
-        public static implicit operator T(ValueOption<T> option)
-        {
-            return option.Get();
-        }
+        public static implicit operator bool(ValueOption<T> option) =>
+            option.IsSome;
 
-        public static implicit operator bool (ValueOption<T> option) 
-        {
-            return option.IsSome;
-        }
+        public static ValueOption<T> Some(T value) =>
+            new(value);
 
-        public static ValueOption<T> Some(T value)
-        {
-            return new(value);
-        }
+        public static ValueOption<T> None() =>
+            default;
 
-        public static ValueOption<T> None()
-        { 
-            return new();
-        }
-
-        public override string ToString()
-        {
-            if (IsNone)
-                return "None";
-
-            return $"Some {Get()}";
-        }
+        public override string ToString() =>
+            Value.HasValue ? $"Some {Value.GetValueOrDefault()}" : "None";
     }
 }
