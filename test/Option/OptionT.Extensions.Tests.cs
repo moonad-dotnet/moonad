@@ -59,5 +59,18 @@
             Assert.True(option1.IsSome);
             Assert.True(option2.IsNone);
         }
+
+        [Fact]
+        public void FlattenOuterNone()
+        {
+            //Arrange
+            var option = Option.None<Option<string>>();
+
+            //Act
+            var result = option.Flatten();
+
+            //Assert
+            Assert.True(result.IsNone);
+        }
     }
 }

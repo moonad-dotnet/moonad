@@ -32,7 +32,7 @@ namespace Moonad
         public override int GetHashCode()
         {
             if (this is Some some)
-                return some.GetHashCode();
+                return some.Value.GetHashCode();
 
             return 0;
         }

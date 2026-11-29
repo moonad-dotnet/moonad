@@ -6,10 +6,10 @@ namespace Moonad
     {
         public static Option<T> Flatten<T>(this Option<Option<T>> value) where T : notnull
         {
-            if (value is Option<T>.None)
-                return value;
+            if (value is Option<Option<T>>.Some some)
+                return some.Value;
 
-            return value.Get();
+            return Option.None<T>();
         }
 
         public static Option<T> ToOption<T>(this T? value) where T : class
