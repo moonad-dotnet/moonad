@@ -34,7 +34,7 @@
             // Act
             var first = Option.None<int>();
             var second = Option.None<int>();
-            Option<string> fromNull = (string?)null;
+            Option<string> fromNull = ((string?)null).ToOption();
 
             // Assert
             Assert.Same(first, second);

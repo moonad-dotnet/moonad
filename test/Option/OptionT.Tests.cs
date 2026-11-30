@@ -1,4 +1,4 @@
-namespace Moonad.Tests.Options
+﻿namespace Moonad.Tests.Options
 {
     public class OptionTTests
     {
@@ -17,13 +17,24 @@ namespace Moonad.Tests.Options
         }
 
         [Fact]
+        public void ImplicitConversionOfNullReturnsNone()
+        {
+            //Act
+            Option<string> option = (string)null!;
+
+            //Assert
+            Assert.True(option.IsNone);
+            Assert.Same(Option.None<string>(), option);
+        }
+
+        [Fact]
         public void ConvertNullableRefNullToNone()
         {
             //Arrange
             string? nullableString = null;
 
             //Act
-            Option<string> option = nullableString;
+            Option<string> option = nullableString.ToOption();
 
             //Assert
             Assert.True(option.IsNone);
@@ -62,7 +73,7 @@ namespace Moonad.Tests.Options
         public void ConvertNullableRefParam(string? input, bool expected)
         {
             //Act
-            Option<string> option = input;
+            Option<string> option = input.ToOption();
 
             //Assert
             Assert.Equal(expected, option.IsSome);
@@ -98,7 +109,7 @@ namespace Moonad.Tests.Options
         public void OptionToString(string? input, string expected)
         {
             //Arrange
-            Option<string> option = input;
+            Option<string> option = input.ToOption();
 
             //Act
             var result = option.ToString();

@@ -41,7 +41,7 @@
         public void Count(string? input, int expected)
         {
             //Arrange
-            Option<string> option = input;
+            Option<string> option = input.ToOption();
 
             //Act
             var count = option.Count();
@@ -56,7 +56,7 @@
         public void DefaultValue(string? input, string expected)
         {
             //Arrange
-            Option<string> option = input;
+            Option<string> option = input.ToOption();
 
             //Act
             var result = option.DefaultValue(expected);
@@ -88,7 +88,7 @@
         public void Exists(string? input, bool expected)
         {
             //Arrange
-            Option<string> option = input;
+            Option<string> option = input.ToOption();
 
             //Act
             var result = option.Exists(s => !string.IsNullOrWhiteSpace(s));
@@ -104,7 +104,7 @@
         public void Filter(string? input, bool expected)
         {
             //Arrange
-            Option<string> option = input;
+            Option<string> option = input.ToOption();
 
             //Act
             var result = option.Filter(s => !string.IsNullOrWhiteSpace(s));
@@ -178,7 +178,7 @@
             string? nullableString = null;
 
             //Act
-            Option<string> option = nullableString;
+            Option<string> option = nullableString.ToOption();
 
             //Assert
             Assert.Throws<OptionException>(() => (string)option);
