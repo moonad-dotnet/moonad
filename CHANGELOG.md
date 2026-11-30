@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.0.1] - 2026-11-29
+
+### Changed
+- The implicit conversion to `Option<T>` now takes `T` instead of `T?`. Converting a nullable value still results
+  in `None` at run time, but projects with nullable reference types enabled get a `CS8604` warning when passing a
+  value that may be `null`. Use `ToOption()` to convert nullable values explicitly:
+
+  ```c#
+  string? name = lib.GetName();
+  Option<string> option = name.ToOption();   // None when name is null, no warning
+  Option<string> known = "Moonad";           // implicit conversion for values that exist
+  ```
+
+  Projects that treat warnings as errors need to switch these conversions to `ToOption()`.
+
 ## [6.0.0] - 2026-11-29
 
 This is a major release with breaking changes. See **Migrating from 5.x** below.
