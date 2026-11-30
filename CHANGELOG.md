@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.1.0] - 2026-11-29
+
+### Added
+- Async support for `Result<TResult, TError>`, so chains of operations that return `Task` stay fluent:
+  - `BindAsync`, `MapAsync` and `MapErrorAsync` on `Result<TResult, TError>`, taking asynchronous functions.
+  - `BindAsync`, `MapAsync` and `MapErrorAsync` extensions on `Task<Result<TResult, TError>>`, taking either
+    synchronous or asynchronous functions.
+
+  ```c#
+  return await repository.FindAsync(id)        // Task<Result<User, Error>>
+      .BindAsync(orders.CreateAsync)           // asynchronous function
+      .MapAsync(order => order.Receipt);       // synchronous function
+  ```
+
+  As with `Bind`, the chain stops at the first error and the remaining functions are not called.
+  All awaits use `ConfigureAwait(false)`.
+
 ## [6.0.1] - 2026-11-29
 
 ### Changed

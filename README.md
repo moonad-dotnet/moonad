@@ -6,22 +6,24 @@ A simple F#'s monads port for C#.
 
 This library contains the main F#'s monads found on FSharp.Core lib written in, and adapted for, C#. Check the docs at [Moonad.NET](https://moonad.net).
 
-## What's New in 6.0.1
+## What's New in 6.1.0
 
-#### Changed
-- The implicit conversion to `Option<T>` now takes `T` instead of `T?`. Converting a nullable value still results
-  in `None` at run time, but projects with nullable reference types enabled get a `CS8604` warning when passing a
-  value that may be `null`. Use `ToOption()` to convert nullable values explicitly:
+#### Added
+- Async support for `Result<TResult, TError>`, so chains of operations that return `Task` stay fluent:
+  - `BindAsync`, `MapAsync` and `MapErrorAsync` on `Result<TResult, TError>`, taking asynchronous functions.
+  - `BindAsync`, `MapAsync` and `MapErrorAsync` extensions on `Task<Result<TResult, TError>>`, taking either
+    synchronous or asynchronous functions.
 
   ```c#
-  string? name = lib.GetName();
-  Option<string> option = name.ToOption();   // None when name is null, no warning
-  Option<string> known = "Moonad";           // implicit conversion for values that exist
+  return await repository.FindAsync(id)        // Task<Result<User, Error>>
+      .BindAsync(orders.CreateAsync)           // asynchronous function
+      .MapAsync(order => order.Receipt);       // synchronous function
   ```
 
-  Projects that treat warnings as errors need to switch these conversions to `ToOption()`.
+  As with `Bind`, the chain stops at the first error and the remaining functions are not called.
+  All awaits use `ConfigureAwait(false)`.
 
-See the [CHANGELOG](https://github.com/moonad-dotnet/moonad/blob/main/CHANGELOG.md) for the full history, including the migration guide for 6.0.
+See the [CHANGELOG](https://github.com/moonad-dotnet/moonad/blob/main/CHANGELOG.md) for the full history, including the migration guide for 6.x.
 
 ## Installing
 The project's package can be found on [Nuget](https://nuget.org/packages/moonad) and installed by your IDE or shell as following:
@@ -129,6 +131,17 @@ var message = result.IsOk
 ```
 
 > C# applies only one user-defined conversion at a time, so a union case can't become a `Result` directly. Wrap it in the union first, with `new CreateUserError(...)` or a cast.
+
+**Example 4 - Async chains:**
+
+`BindAsync`, `MapAsync` and `MapErrorAsync` work on `Task<Result<TResult, TError>>`, so a chain of asynchronous operations doesn't need an `await` and an error check at each step.
+
+```c#
+public Task<Result<Receipt, Error>> Checkout(int userId) =>
+    repository.FindAsync(userId)             // Task<Result<User, Error>>
+        .BindAsync(orders.CreateAsync)       // Task<Result<Order, Error>>
+        .MapAsync(order => order.Receipt);   // Task<Result<Receipt, Error>>
+```
 
 ### Option
 
