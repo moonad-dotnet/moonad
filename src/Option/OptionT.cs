@@ -17,7 +17,7 @@
             internal static readonly None Instance = new();
         }
 
-        public static implicit operator Option<T>(T? value)
+        public static implicit operator Option<T>(T value)
         {
             if (value is null)
                 return None.Instance;
@@ -25,10 +25,6 @@
             return new Some(value);
         }
 
-        /// <summary>
-        /// Returns the value held by a <see cref="Some"/> instance.
-        /// </summary>
-        /// <exception cref="OptionException">When the instance is <see cref="None"/>.</exception>
         public static explicit operator T(Option<T> option) =>
             option.Get();
 
