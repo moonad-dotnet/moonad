@@ -6,6 +6,23 @@ A simple F#'s monads port for C#.
 
 This library contains the main F#'s monads found on FSharp.Core lib written in, and adapted for, C#. Check the docs at [Moonad.NET](https://moonad.net).
 
+## What's New in 6.0.1
+
+#### Changed
+- The implicit conversion to `Option<T>` now takes `T` instead of `T?`. Converting a nullable value still results
+  in `None` at run time, but projects with nullable reference types enabled get a `CS8604` warning when passing a
+  value that may be `null`. Use `ToOption()` to convert nullable values explicitly:
+
+  ```c#
+  string? name = lib.GetName();
+  Option<string> option = name.ToOption();   // None when name is null, no warning
+  Option<string> known = "Moonad";           // implicit conversion for values that exist
+  ```
+
+  Projects that treat warnings as errors need to switch these conversions to `ToOption()`.
+
+See the [CHANGELOG](https://github.com/moonad-dotnet/moonad/blob/main/CHANGELOG.md) for the full history, including the migration guide for 6.0.
+
 ## Installing
 The project's package can be found on [Nuget](https://nuget.org/packages/moonad) and installed by your IDE or shell as following:
 
